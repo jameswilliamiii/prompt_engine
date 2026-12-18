@@ -19,7 +19,7 @@ Gem::Specification.new do |spec|
   end
 
   spec.add_dependency "rails"
-  spec.add_dependency "ruby_llm", "~> 1.16"
+  spec.add_dependency "ruby_llm", "~> 2.2", ">= 2.2.3"
   spec.add_dependency "bcrypt"
   spec.add_dependency "csv", "~> 3.3"
 

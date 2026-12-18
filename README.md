@@ -224,8 +224,9 @@ Renders a prompt template with the given variables.
 - `max_tokens`: The max tokens setting
 - `effort`: The effort setting, or nil for a model without `supports_effort: true`
 - `to_openai_params`: Convert to OpenAI API format
-- `to_ruby_llm_params`: Convert to a params hash. Drop `:messages` and `:model` before passing it to `RubyLLM::Chat#with_params`
+- `to_ruby_llm_params`: Convert to a params hash
 - `to_ruby_llm_chat(client = RubyLLM)`: Build a RubyLLM chat with the system message and settings applied
+- `configure_ruby_llm_chat(chat, cache_system_message: false)`: Apply the system message and settings to a chat you built, such as an `acts_as_chat` record
 - `execute_with(client)`: Run the prompt with `RubyLLM`, a `RubyLLM::Context` or an OpenAI client
 
 `temperature` is nil for a model flagged `supports_temperature: false`.

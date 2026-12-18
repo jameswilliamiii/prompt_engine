@@ -39,11 +39,11 @@ module PromptEngine
     describe "POST execute in playground" do
       before do
         openai_body = {
-          id: "chatcmpl-1", object: "chat.completion", model: "gpt-4o",
-          choices: [ { index: 0, message: { role: "assistant", content: "Test response" }, finish_reason: "stop" } ],
-          usage: { prompt_tokens: 5, completion_tokens: 5, total_tokens: 10 }
+          id: "resp_1", object: "response", status: "completed", model: "gpt-4o",
+          output: [ { type: "message", id: "msg_1", role: "assistant", status: "completed", content: [ { type: "output_text", text: "Test response", annotations: [] } ] } ],
+          usage: { input_tokens: 5, output_tokens: 5, total_tokens: 10 }
         }
-        stub_request(:post, "https://api.openai.com/v1/chat/completions")
+        stub_request(:post, "https://api.openai.com/v1/responses")
           .to_return(status: 200, body: openai_body.to_json, headers: { "Content-Type" => "application/json" })
       end
 

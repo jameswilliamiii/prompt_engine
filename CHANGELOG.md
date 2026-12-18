@@ -5,6 +5,17 @@ All notable changes to PromptEngine will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-18
+
+### Added
+- `RenderedPrompt#configure_ruby_llm_chat`, which applies the system message and settings to a chat you built, such as an `acts_as_chat` record. Pass `cache_system_message: true` to mark the system message as the end of a cached prefix.
+
+### Changed
+- Requires `ruby_llm ~> 2.2` (2.2.3 or later).
+- `to_ruby_llm_chat` sets the token limit with `with_max_output_tokens` and effort with `with_thinking`, so each provider gets its own field. Extra keyword arguments go to `with_provider_options`.
+- The playground reads the stop reason from ruby_llm's normalized `finish_reason`, and reports a dropped or timed-out connection from `RubyLLM::ConnectionError`.
+- OpenAI models in the playground run on the Responses API, ruby_llm's default for OpenAI.
+
 ## [1.2.0] - 2026-10-12
 
 ### Added
