@@ -91,15 +91,21 @@ module PromptEngine
     end
 
     # Builds a RubyLLM chat with the system message and settings applied, ready for #ask.
-    # client is the RubyLLM module or a RubyLLM::Context.
-    def to_ruby_llm_chat(client = nil, **additional_options)
+    # client is the RubyLLM module or a RubyLLM::Context. Extra options pass through as provider options.
+    def to_ruby_llm_chat(client = nil, **provider_options)
       require "ruby_llm"
 
-      chat = new_ruby_llm_chat(client || RubyLLM)
-      chat = chat.with_instructions(system_message) if system_message.present?
-      # with_temperature, not params, so ruby_llm can adjust it for models with fixed temperatures.
+      chat = configure_ruby_llm_chat(new_ruby_llm_chat(client || RubyLLM))
+      provider_options.empty? ? chat : chat.with_provider_options(provider_options)
+    end
+
+    # Applies the system message and settings to a chat built elsewhere, such as an acts_as_chat record.
+    def configure_ruby_llm_chat(chat, cache_system_message: false)
+      chat = chat.with_instructions(system_message, cache_until_here: cache_system_message) if system_message.present?
       chat = chat.with_temperature(temperature) unless temperature.nil?
-      chat.with_params(**to_ruby_llm_params(**additional_options).except(:messages, :model, :temperature))
+      chat = chat.with_max_output_tokens(max_tokens) unless max_tokens.nil?
+      chat = chat.with_thinking(effort: effort.to_sym) if effort.present?
+      chat
     end
 
     # Automatic client detection and execution

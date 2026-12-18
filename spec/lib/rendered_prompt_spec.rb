@@ -722,6 +722,18 @@ module PromptEngine
           }
         end
 
+        it "applies the settings to a chat built elsewhere and caches the system message when asked" do
+          chat = context.chat(model: "claude-opus-5-5", provider: :anthropic)
+          rendered_prompt.configure_ruby_llm_chat(chat, cache_system_message: true).ask(rendered_prompt.content)
+
+          expect(WebMock).to have_requested(:post, "https://api.anthropic.com/v1/messages").with { |request|
+            body = JSON.parse(request.body)
+            body["system"].last["cache_control"] == { "type" => "ephemeral" } &&
+              body["max_tokens"] == 1000 &&
+              body["output_config"] == { "effort" => "high" }
+          }
+        end
+
         it "rejects a ruby_llm provider object" do
           provider = RubyLLM::Providers::OpenAI.new(RubyLLM.context { |config| config.openai_api_key = "test-key" }.config)
 

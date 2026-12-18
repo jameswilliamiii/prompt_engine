@@ -53,6 +53,14 @@ An entry can override what the name implies, key by key:
 
 To change the name rules, set `config.model_families` to an array of `[pattern, settings]` pairs, or `unshift` a pair onto the defaults to take precedence. The first matching pattern wins.
 
+## 1.2.x to 2.0.0
+
+PromptEngine 2.0 requires ruby_llm 2.2.3 or later. Upgrade your app to ruby_llm 2.2 first; its [upgrade guide](https://rubyllm.com/upgrading/) covers the API and schema changes. There are no PromptEngine migrations in this release.
+
+- **`with_params` is gone in ruby_llm 2.** If you pass `to_ruby_llm_params` to a chat, pass it to `with_provider_options` instead, or call `configure_ruby_llm_chat`, which sets each value through ruby_llm's own setter.
+- **`to_ruby_llm_chat` options.** Extra keyword arguments now reach the chat through `with_provider_options`, in the provider's own request format.
+- **OpenAI requests.** ruby_llm 2 sends OpenAI models through the Responses API, so the token limit goes out as `max_output_tokens`. `to_openai_params` and `to_ruby_llm_params` still send `max_completion_tokens` for Chat Completions callers.
+
 ## 1.1.x to 1.2.0
 
 ### Database

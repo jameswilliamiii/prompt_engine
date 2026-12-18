@@ -78,11 +78,11 @@ module PromptEngine
           .to_return(status: 200, body: anthropic_body.to_json, headers: { "Content-Type" => "application/json" })
 
         openai_body = {
-          id: "chatcmpl-1", object: "chat.completion", model: "gpt-4o",
-          choices: [ { index: 0, message: { role: "assistant", content: "This is a test response" }, finish_reason: "stop" } ],
-          usage: { prompt_tokens: 50, completion_tokens: 100, total_tokens: 150 }
+          id: "resp_1", object: "response", status: "completed", model: "gpt-4o",
+          output: [ { type: "message", id: "msg_1", role: "assistant", status: "completed", content: [ { type: "output_text", text: "This is a test response", annotations: [] } ] } ],
+          usage: { input_tokens: 50, output_tokens: 100, total_tokens: 150 }
         }
-        stub_request(:post, "https://api.openai.com/v1/chat/completions")
+        stub_request(:post, "https://api.openai.com/v1/responses")
           .to_return(status: 200, body: openai_body.to_json, headers: { "Content-Type" => "application/json" })
       end
 

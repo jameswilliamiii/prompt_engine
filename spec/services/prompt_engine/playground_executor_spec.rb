@@ -33,9 +33,9 @@ RSpec.describe PromptEngine::PlaygroundExecutor, type: :service do
   end
   let(:openai_body) do
     {
-      id: "chatcmpl-1", object: "chat.completion", model: "gpt-4o",
-      choices: [ { index: 0, message: { role: "assistant", content: "Ruby is a language." }, finish_reason: "stop" } ],
-      usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 }
+      id: "resp_1", object: "response", status: "completed", model: "gpt-4o",
+      output: [ { type: "message", id: "msg_1", role: "assistant", status: "completed", content: [ { type: "output_text", text: "Ruby is a language.", annotations: [] } ] } ],
+      usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15 }
     }
   end
 
@@ -45,7 +45,7 @@ RSpec.describe PromptEngine::PlaygroundExecutor, type: :service do
   end
 
   def stub_openai(body: openai_body)
-    stub_request(:post, "https://api.openai.com/v1/chat/completions")
+    stub_request(:post, "https://api.openai.com/v1/responses")
       .to_return(status: 200, body: body.to_json, headers: { "Content-Type" => "application/json" })
   end
 
@@ -98,12 +98,11 @@ RSpec.describe PromptEngine::PlaygroundExecutor, type: :service do
 
       before { stub_openai }
 
-      it "sends temperature and max_completion_tokens, and leaves effort out" do
+      it "sends temperature and max_output_tokens, and leaves effort out" do
         executor.execute
 
-        expect(sent_body).to include("temperature" => 0.8, "max_completion_tokens" => 150)
-        expect(sent_body).not_to have_key("max_tokens")
-        expect(sent_body).not_to have_key("output_config")
+        expect(sent_body).to include("temperature" => 0.8, "max_output_tokens" => 150)
+        expect(sent_body).not_to have_key("reasoning")
       end
     end
 
@@ -119,12 +118,12 @@ RSpec.describe PromptEngine::PlaygroundExecutor, type: :service do
         expect(sent_body).not_to have_key("temperature")
       end
 
-      it "lets ruby_llm adjust a temperature the catalog lets through" do
+      it "sends a temperature the catalog lets through as it is" do
         models["gpt-5"] = { label: "GPT-5", supports_temperature: true }
         prompt.update_columns(temperature: 0.8)
         executor.execute
 
-        expect(sent_body).to include("temperature" => 1.0)
+        expect(sent_body).to include("temperature" => 0.8)
       end
     end
 

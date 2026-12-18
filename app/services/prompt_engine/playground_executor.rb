@@ -33,7 +33,7 @@ module PromptEngine
       {
         response: response.content,
         execution_time: (Time.current - start_time).round(3),
-        token_count: response.input_tokens.to_i + response.output_tokens.to_i,
+        token_count: response.tokens.input.to_i + response.tokens.output.to_i,
         model: model,
         provider: provider,
         temperature: rendered.temperature,
@@ -64,15 +64,12 @@ module PromptEngine
       end
     end
 
-    # ruby_llm keeps only the text blocks, so a refusal or a cutoff arrives as an ordinary message.
+    # A refusal or a cutoff arrives as an ordinary message.
     def ensure_complete!(response)
-      body = response.raw&.body
-      return unless body.is_a?(Hash)
-
-      case body["stop_reason"] || body.dig("choices", 0, "finish_reason")
-      when "refusal", "content_filter"
+      case response.finish_reason
+      when :content_filter
         raise IncompleteResponseError, "The model declined to answer this prompt."
-      when "max_tokens", "length"
+      when :max_tokens
         raise IncompleteResponseError, "The response reached Max Tokens before it finished. Raise Max Tokens and try again."
       end
     end
@@ -87,7 +84,7 @@ module PromptEngine
         raise "Rate limit exceeded. Please try again later."
       when RubyLLM::OverloadedError, RubyLLM::ServiceUnavailableError
         raise "The provider is overloaded. Please try again later."
-      when Faraday::ConnectionFailed, Faraday::TimeoutError
+      when RubyLLM::ConnectionError
         raise "Network error. Please check your connection and try again."
       else
         raise "An error occurred: #{error.message}"
